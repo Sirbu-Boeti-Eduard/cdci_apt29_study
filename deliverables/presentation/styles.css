@@ -491,6 +491,65 @@ button:focus-visible {
   white-space: pre-wrap;
 }
 
+.tech-ids {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.tech-id {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--ink);
+  background: #fbeeec;
+  border: 1px solid #e0b8b3;
+  border-radius: 2px;
+  padding: 3px 8px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.tech-id-code {
+  font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.tech-id-name { color: #4a5563; }
+
+.ops .body { padding-top: 16px; gap: 12px; }
+.ops .grid-items { gap: 14px 32px; }
+
+.attack-map .body { padding-top: 14px; gap: 8px; }
+
+.attack-map .data-table td {
+  font-size: 16px;
+  line-height: 1.3;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.attack-map .data-table td:first-child { white-space: nowrap; }
+
+.attack-map .data-table td:last-child {
+  font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.attack-map .statement {
+  font-size: 15px;
+  line-height: 1.3;
+  padding-top: 10px;
+}
+
 @media print {
   @page { size: 1280px 720px; margin: 0; }
 

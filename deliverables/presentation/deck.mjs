@@ -66,10 +66,10 @@ Transition: how the backdoor got into the build.`,
     kicker: "STAGE 1: BUILD",
     title: "SUNSPOT edits the build, not the repository",
     steps: [
-      { head: "Wait", text: "The implant runs as taskhostsvc.exe on the build server, kept alive by a scheduled task." },
-      { head: "Watch", text: "It waits for MsBuild.exe and reads the build command line from process memory." },
-      { head: "Swap", text: "InventoryManager.cs is replaced with a modified copy; the original is kept as a .bk file." },
-      { head: "Restore", text: "The original returns when the build exits. Source control never shows the change." },
+      { head: "Wait", text: "The implant runs as taskhostsvc.exe on the build server, kept alive by a scheduled task.", ids: [{ id: "T1036.005", name: "Masquerading" }] },
+      { head: "Watch", text: "It waits for MsBuild.exe and reads the build command line from process memory.", ids: [{ id: "T1057", name: "Process Discovery" }, { id: "T1480", name: "Execution Guardrails" }] },
+      { head: "Swap", text: "InventoryManager.cs is replaced with a modified copy; the original is kept as a .bk file.", ids: [{ id: "T1195.002", name: "Compromise Software Supply Chain" }, { id: "T1565.001", name: "Stored Data Manipulation" }] },
+      { head: "Restore", text: "The original returns when the build exits. Source control never shows the change.", ids: [{ id: "T1070.004", name: "File Deletion" }] },
     ],
     statement: "The repository is clean, the signature is valid, and the customer cannot tell.",
     note: `Target timing: 120 seconds.
@@ -87,10 +87,10 @@ Transition: the result was signed and shipped.`,
     kicker: "STAGE 2: INSTALLATION",
     title: "The backdoor waits before it acts",
     steps: [
-      { head: "12 to 14 days", text: "SUNBURST waits until the plugin file is old enough to outlast a sandbox." },
-      { head: "Domain check", text: "It requires an Active Directory domain and stops if the domain looks like a SolarWinds test lab." },
-      { head: "Tool check", text: "Running processes are compared against a list of analysis tools." },
-      { head: "First contact", text: "It builds a subdomain under avsvmcloud[.]com with a domain generation algorithm (DGA)." },
+      { head: "12 to 14 days", text: "SUNBURST waits until the plugin file is old enough to outlast a sandbox.", ids: [{ id: "T1497.003", name: "Time-Based Evasion" }] },
+      { head: "Domain check", text: "It requires an Active Directory domain and stops if the domain looks like a SolarWinds test lab.", ids: [{ id: "T1497.001", name: "System Checks" }] },
+      { head: "Tool check", text: "Running processes are compared against a list of analysis tools.", ids: [{ id: "T1518.001", name: "Security Software Discovery" }, { id: "T1562.001", name: "Impair Defenses: Disable Tools" }, { id: "T1112", name: "Modify Registry" }] },
+      { head: "First contact", text: "It builds a subdomain under avsvmcloud[.]com with a domain generation algorithm (DGA).", ids: [{ id: "T1568.002", name: "Dynamic Resolution: DGA" }, { id: "T1071.004", name: "Application Layer Protocol: DNS" }] },
     ],
     note: `Target timing: 90 seconds.
 
@@ -111,6 +111,7 @@ Transition: the coordinator decided what happened next.`,
       ["A record in an active range", "5, Append", "It enables command and control."],
       ["CNAME to another host", "handoff", "The named server becomes the HTTPS control host."],
     ],
+    ids: [{ id: "T1568.002", name: "Dynamic Resolution: DGA" }, { id: "T1071.004", name: "Application Layer Protocol: DNS" }, { id: "T1132", name: "Data Encoding" }],
     statement: "The operator chose each victim here, which is why fewer than 100 of 18,000 were compromised. Our lab resolves the CNAME but posts to the bare IP.",
     note: `Target timing: 150 seconds.
 
@@ -122,14 +123,15 @@ Transition: once the coordinator switched it on, this is what the traffic looked
   },
   {
     kind: "bullets",
+    cls: "ops",
     kicker: "STAGE 4: OPERATIONS",
     title: "Control traffic that looked like telemetry",
-    lead: "Active traffic imitated the Orion Improvement Program (OIP): telemetry-shaped JSON with commands hidden in the response body. Messages up to 10,000 bytes were wrapped as JSON; larger ones were sent unmodified.",
+    lead: "Active traffic imitated the Orion Improvement Program (OIP): telemetry-shaped JSON with commands hidden in the response body.",
     items: [
-      { head: "Commands", text: "Process execution, file transfer, registry access and reboot." },
-      { head: "Loaders", text: "TEARDROP ran in memory and opened a file named gracious_truth.jpg; Raindrop was a second loader for the same purpose." },
-      { head: "Hands-on control", text: "Cobalt Strike Beacon, in at least one case started through a debugger hijack on dllhost.exe." },
-      { head: "Objective", text: "AdFind, DCSync, and a stolen SAML signing certificate used to mint tokens for Microsoft 365." },
+      { head: "Commands", text: "Process execution, file transfer, registry access and reboot.", ids: [{ id: "T1071.001", name: "Application Layer Protocol: Web" }, { id: "T1105", name: "Ingress Tool Transfer" }] },
+      { head: "Loaders", text: "TEARDROP ran in memory and opened a file named gracious_truth.jpg; Raindrop was a second loader for the same purpose.", ids: [{ id: "T1543.003", name: "Windows Service" }, { id: "T1027.003", name: "Steganography" }] },
+      { head: "Hands-on control", text: "Cobalt Strike Beacon, in at least one case started through a debugger hijack on dllhost.exe.", ids: [{ id: "T1546.012", name: "IFEO Injection" }, { id: "T1105", name: "Ingress Tool Transfer" }] },
+      { head: "Objective", text: "AdFind, DCSync, and a stolen SAML signing certificate used to mint tokens for Microsoft 365.", ids: [{ id: "T1087.002", name: "Domain Account Discovery" }, { id: "T1003.006", name: "DCSync" }, { id: "T1606.002", name: "Forge Web Credentials: SAML" }] },
     ],
     note: `Target timing: 120 seconds.
 
@@ -139,7 +141,50 @@ The second stage exists to break the link between the backdoor and the tool. Gol
 
 Do not explain SAML unless asked. One sentence: they stole the certificate that signs login tokens.
 
-Transition: the bill.`,
+Transition: the full technique set, then the bill.`,
+  },
+  {
+    kind: "bullets",
+    kicker: "KEY TECHNIQUES",
+    title: "Four techniques, four consequences",
+    lead: "Four techniques decided the outcome. Each removed a defence the victim relied on.",
+    items: [
+      { head: "Supply-chain compromise", text: "Shipped inside a signed update to ~18,000 customers. No vulnerability, so no patch could stop it.", ids: ["T1195.002"] },
+      { head: "Code signing abused", text: "The vendor's own pipeline signed the tampered build. Every signature check passed.", ids: ["T1553.002"] },
+      { head: "DGA over DNS", text: "The check-in encoded each victim, so operators picked fewer than 100 of 18,000.", ids: ["T1568.002", "T1071.004"] },
+      { head: "Golden SAML", text: "A stolen certificate forged tokens that bypassed MFA into Microsoft 365.", ids: ["T1606.002"] },
+    ],
+    statement: "These four carried the attack; the next slide lists every technique.",
+    note: `Target timing: 60 seconds.
+
+Four techniques, and for each the defence it defeated: supply-chain delivery beats patching, abused code signing beats signature checks, the DGA check-in let them choose victims, and Golden SAML beats MFA in the cloud.
+
+Transition: four that mattered; next, the full set.`,
+  },
+  {
+    kind: "table",
+    cls: "attack-map",
+    kicker: "FULL ATT&CK MAPPING",
+    title: "All techniques, by phase",
+    head: ["Phase", "MITRE ATT&CK techniques"],
+    rows: [
+      ["Weaponization — SUNSPOT", "T1195.002, T1553.002, T1057, T1565.001, T1480, T1070.004, T1036.005"],
+      ["Initial execution", "T1027, T1480.002"],
+      ["Installation / evasion", "T1497.003, T1497.001, T1518.001, T1007, T1562.001, T1112"],
+      ["C2 — DNS", "T1568.002, T1071.004, T1132"],
+      ["C2 — HTTPS", "T1071.001, T1001.003, T1001.002, T1105, T1665"],
+      ["Second stage", "T1546.012, T1543.003, T1218.011, T1027.003, T1070.009"],
+      ["Actions — network", "T1087.002, T1482, T1018, T1558.003, T1003.006, T1078, T1021.001, T1021.006, T1047, T1070, T1070.006"],
+      ["Actions — cloud", "T1552.004, T1606.002, T1606.001, T1484.002, T1098.001, T1098.003, T1550.001, T1114.002, T1560.001, T1048.002, T1070.008"],
+    ],
+    statement: "Campaign C0024. Technique names and sources are in report §4 and task02-ttp/solarwinds-ttps.md.",
+    note: `Target timing: 30 seconds.
+
+The complete set, grouped by kill-chain phase, for reference. Do not read it out — it is here so the mapping is on the record.
+
+Names for every ID are in the report and task02.
+
+Transition: now the bill.`,
   },
   {
     kind: "cards",

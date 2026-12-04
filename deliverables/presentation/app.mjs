@@ -38,6 +38,19 @@ function footer(slide) {
   return foot;
 }
 
+function techIds(ids) {
+  const wrap = el("div", "tech-ids");
+  for (const item of ids) {
+    const id = typeof item === "string" ? item : item.id;
+    const name = typeof item === "string" ? "" : item.name;
+    const chip = el("span", "tech-id");
+    chip.append(el("span", "tech-id-code", id));
+    if (name) chip.append(el("span", "tech-id-name", name));
+    wrap.append(chip);
+  }
+  return wrap;
+}
+
 function bullets(slide) {
   const body = el("div", "body");
   if (slide.lead) body.append(el("p", "lead", slide.lead));
@@ -45,6 +58,7 @@ function bullets(slide) {
   for (const item of slide.items) {
     const cell = el("div", "item");
     cell.append(el("h3", "", item.head), el("p", "", item.text));
+    if (item.ids && item.ids.length) cell.append(techIds(item.ids));
     list.append(cell);
   }
   body.append(list);
@@ -71,6 +85,7 @@ function steps(slide) {
     const cell = el("div", "step");
     cell.append(el("span", "step-num", String(i + 1).padStart(2, "0")));
     cell.append(el("h3", "", step.head), el("p", "", step.text));
+    if (step.ids && step.ids.length) cell.append(techIds(step.ids));
     row.append(cell);
   });
   body.append(row);
@@ -96,6 +111,7 @@ function table(slide) {
   t.append(tbody);
   wrap.append(t);
   body.append(wrap);
+  if (slide.ids && slide.ids.length) body.append(techIds(slide.ids));
   if (slide.statement) body.append(el("p", "statement", slide.statement));
   return body;
 }
@@ -172,7 +188,7 @@ function close(slide) {
 const renderers = { bullets, stats, steps, table, cards, quote, checks, close, figure, refs };
 
 function buildSlide(slide) {
-  const section = el("section", `slide kind-${slide.kind}`);
+  const section = el("section", `slide kind-${slide.kind}${slide.cls ? " " + slide.cls : ""}`);
   if (slide.kind !== "title") section.append(header(slide));
   if (slide.kind in renderers) section.append(renderers[slide.kind](slide));
   if (slide.kind === "title") {
