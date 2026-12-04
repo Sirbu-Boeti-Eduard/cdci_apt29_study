@@ -227,12 +227,12 @@ Transition: four that mattered; next, the full set.`,
       ["Actions — network", "T1087.002, T1482, T1018, T1558.003, T1003.006, T1078, T1021.001, T1021.006, T1047, T1070, T1070.006"],
       ["Actions — cloud", "T1552.004, T1606.002, T1606.001, T1484.002, T1098.001, T1098.003, T1550.001, T1114.002, T1560.001, T1048.002, T1070.008"],
     ],
-    statement: "Campaign C0024. Technique names and sources are in report §4 and task02-ttp/solarwinds-ttps.md.",
+    statement: "Campaign C0024. Core techniques and sources are in report §4; the full mapped set is in task02-ttp/solarwinds-ttps.md.",
     note: `Target timing: 30 seconds.
 
 The complete set, grouped by kill-chain phase, for reference. Do not read it out — it is here so the mapping is on the record.
 
-Names for every ID are in the report and task02.
+Names for the core seven are in report §4; every ID here is named in task02.
 
 Transition: now the bill.`,
   },
